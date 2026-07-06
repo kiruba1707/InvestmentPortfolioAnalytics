@@ -1,0 +1,93 @@
+"""
+generate_sample_outputs.py
+---------------------------
+Generates static PNG chart images from the clean dataset so evaluators
+can see sample output visuals even without launching the live Streamlit
+dashboard. The live dashboard (dashboard/app.py) contains the full
+interactive, filterable versions of these same analyses.
+
+Run:
+    python src/generate_sample_outputs.py
+Output:
+    outputs/sample_charts/*.png
+"""
+
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import seaborn as sns
+import os
+
+sns.set_theme(style="darkgrid")
+OUT_DIR = "outputs/sample_charts"
+os.makedirs(OUT_DIR, exist_ok=True)
+
+PALETTE = ["#C9A24B", "#3E7CB1", "#2E9E6D", "#9B59B6", "#E67E22", "#1ABC9C", "#E74C3C", "#95A5A6"]
+
+df = pd.read_csv("data/processed/investment_portfolio_clean.csv")
+
+
+def savefig(name):
+    path = os.path.join(OUT_DIR, name)
+    plt.tight_layout()
+    plt.savefig(path, dpi=140, facecolor="white")
+    plt.close()
+    print(f"Saved: {path}")
+
+
+# 1. Investment Type vs Average Return
+plt.figure(figsize=(9, 5))
+avg_ret = df.groupby("InvestmentType")["AnnualReturnPct"].mean().sort_values(ascending=False)
+sns.barplot(x=avg_ret.values, y=avg_ret.index, hue=avg_ret.index, palette=PALETTE, legend=False)
+plt.title("Average Annual Return % by Investment Type", fontsize=13, weight="bold")
+plt.xlabel("Average Annual Return (%)")
+plt.ylabel("")
+savefig("01_investment_type_vs_return.png")
+
+# 2. Risk Distribution (pie)
+plt.figure(figsize=(6, 6))
+risk_counts = df["RiskLevel"].value_counts()
+colors = {"Low": "#2E9E6D", "Medium": "#C9A24B", "High": "#C0392B"}
+plt.pie(risk_counts.values, labels=risk_counts.index, autopct="%1.1f%%",
+        colors=[colors.get(k, "#999") for k in risk_counts.index], startangle=90,
+        wedgeprops={"edgecolor": "white", "linewidth": 1})
+plt.title("Portfolio Risk Distribution", fontsize=13, weight="bold")
+savefig("02_risk_distribution.png")
+
+# 3. Region Analysis
+plt.figure(figsize=(9, 5))
+region_inv = df.groupby("Region")["InvestedAmount"].sum().sort_values(ascending=False) / 1e6
+sns.barplot(x=region_inv.values, y=region_inv.index, hue=region_inv.index, palette=PALETTE[:len(region_inv)], legend=False)
+plt.title("Total Capital Invested by Region ($ Millions)", fontsize=13, weight="bold")
+plt.xlabel("Invested Amount ($M)")
+plt.ylabel("")
+savefig("03_region_analysis.png")
+
+# 4. Top 10 Investments by Return
+plt.figure(figsize=(9, 6))
+top10 = df.sort_values("AnnualReturnPct", ascending=False).head(10)
+sns.barplot(x="AnnualReturnPct", y="InvestmentID", data=top10, hue="InvestmentID", palette=(PALETTE*2)[:len(top10)], legend=False)
+plt.title("Top 10 Investments by Annual Return %", fontsize=13, weight="bold")
+plt.xlabel("Annual Return (%)")
+plt.ylabel("")
+savefig("04_top_investments.png")
+
+# 5. Portfolio Overview - composition pie
+plt.figure(figsize=(6, 6))
+comp = df.groupby("InvestmentType")["InvestedAmount"].sum()
+plt.pie(comp.values, labels=comp.index, autopct="%1.1f%%", colors=PALETTE,
+        wedgeprops={"edgecolor": "white", "linewidth": 1})
+plt.title("Portfolio Composition by Investment Type", fontsize=13, weight="bold")
+savefig("05_portfolio_overview.png")
+
+# 6. Risk vs Return scatter
+plt.figure(figsize=(8, 6))
+sns.scatterplot(data=df, x="RiskStdDev", y="AnnualReturnPct", hue="RiskLevel",
+                 palette=colors, alpha=0.6)
+plt.title("Risk vs Return — Individual Investments", fontsize=13, weight="bold")
+plt.xlabel("Risk (Std. Dev %)")
+plt.ylabel("Annual Return (%)")
+savefig("06_risk_vs_return_scatter.png")
+
+print("\nAll sample chart images generated successfully in outputs/sample_charts/")

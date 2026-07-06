@@ -1,0 +1,111 @@
+================================================================================
+BUSINESS INSIGHTS - Investment Portfolio Performance & Risk-Adjusted Returns
+================================================================================
+
+--- insights_queries.sql
+DAY 3 DELIVERABLE - Business Insight SQL Queries
+Investment Portfolio Performance and Risk-Adjusted Returns
+Run these against database/portfolio.db (SQLite)
+sqlite3 database/portfolio.db < database/insights_queries.sql
+or individually via src/queries.py
+1. TOTAL AUM (Assets Under Management), Total P/L, Overall Return % ---
+ total_invested  total_current_value  total_profit_loss  overall_return_pct
+   2983981525.7         3.244558e+09       260576072.09                8.73
+
+--- 2. AVERAGE RETURN & RISK-ADJUSTED RETURN (SHARPE RATIO) BY INVESTMENT TYPE ---
+investment_type_name  num_investments  avg_return_pct  avg_risk_std_dev  avg_sharpe_ratio  total_invested
+       Fixed Deposit              143            6.06              0.83             2.568    377873378.90
+         Mutual Fund              153            9.89              9.95             0.623    352563792.29
+                 ETF              142            8.89              8.81             0.560    346911570.95
+                Bond              176            6.43              4.58             0.537    454713471.48
+              Equity              140           11.22             17.89             0.418    345193473.19
+         Real Estate              130            6.71              7.13             0.372    323368349.60
+      Cryptocurrency              163           16.57             46.55             0.295    379586646.43
+           Commodity              153            5.68             15.10             0.095    403770842.86
+
+--- 3. REGION-WISE PORTFOLIO PERFORMANCE ---
+  region_name  num_investments  total_invested  avg_return_pct  total_profit_loss
+Latin America              183    458159427.07            8.51        42212039.30
+  Middle East              184    458058464.94            8.66        42680779.66
+        India              180    443144846.19            6.98        32660111.05
+North America              167    440173876.73            9.21        29821982.49
+       Africa              167    416555109.82           12.59        48474809.16
+ Asia Pacific              166    405414626.46            7.34        25828158.15
+       Europe              153    362475174.49            9.95        38898192.28
+
+--- 4. RISK DISTRIBUTION (COUNT & CAPITAL BY RISK LEVEL) ---
+risk_level  num_investments  total_invested  avg_return_pct  avg_sharpe_ratio
+       Low              404    1.009096e+09           10.31             0.677
+    Medium              512    1.250413e+09            8.93             0.678
+      High              284    7.244728e+08            7.22             0.653
+
+--- 5. TOP 10 BEST-PERFORMING INDIVIDUAL INVESTMENTS (by return %) ---
+investment_id investment_type_name   region_name  invested_amount  current_value  profit_loss  annual_return_pct  sharpe_ratio
+     INV01197       Cryptocurrency        Africa       2726280.99     6465511.68   3739230.69            137.155         3.966
+     INV00516       Cryptocurrency        Africa       3742885.17     8876439.32   5133554.15            137.155         2.437
+     INV00195       Cryptocurrency   Middle East       4647586.19    11021983.03   6374396.84            137.155         2.235
+     INV00477       Cryptocurrency   Middle East        671298.12     1550161.62    878863.50            130.920         3.000
+     INV00089       Cryptocurrency North America        267891.79      609480.61    341588.82            127.510         2.005
+     INV00427       Cryptocurrency Latin America       2905060.12     6530284.64   3625224.52            124.790         2.344
+     INV00084       Cryptocurrency North America        189351.95      424451.33    235099.38            124.160         4.263
+     INV00786       Cryptocurrency        Africa       1217047.54     2568700.54   1351653.00            111.060         2.376
+     INV00269       Cryptocurrency  Asia Pacific       1377535.55     2896268.49   1518732.94            110.250         2.065
+     INV00592       Cryptocurrency        Africa       3966343.55     8103239.87   4136896.32            104.300         2.170
+
+--- 6. BOTTOM 10 WORST-PERFORMING INVESTMENTS (by return %) ---
+investment_id investment_type_name   region_name  invested_amount  current_value  profit_loss  annual_return_pct  sharpe_ratio
+     INV00341       Cryptocurrency        Africa       3419643.93     -353078.24  -3772722.17           -110.325        -2.765
+     INV00753       Cryptocurrency North America       4784431.08     -356918.56  -5141349.64           -107.460        -2.469
+     INV00923       Cryptocurrency   Middle East       1029538.75       -8442.22  -1037980.97           -100.820        -2.214
+     INV00918       Cryptocurrency         India        866752.60       12047.86   -854704.74            -98.610        -2.279
+     INV00026       Cryptocurrency   Middle East       2474040.03       52202.24  -2421837.79            -97.890        -1.944
+     INV00698       Cryptocurrency  Asia Pacific       3134909.26      192483.43  -2942425.83            -93.860        -2.306
+     INV00191       Cryptocurrency  Asia Pacific        875134.24       64584.91   -810549.33            -92.620        -1.889
+     INV00389       Cryptocurrency  Asia Pacific       2232073.22      434138.24  -1797934.98            -80.550        -1.794
+     INV00788       Cryptocurrency Latin America       2303727.70      471573.06  -1832154.64            -79.530        -1.421
+     INV01182       Cryptocurrency Latin America        434431.36      100527.42   -333903.94            -76.860        -1.529
+
+--- 7. FUND HOUSE LEADERBOARD (AUM MANAGED & AVG RETURN) ---
+      fund_house_name  num_investments    total_aum  avg_return_pct
+    BlackRock Capital              149 363389289.42            9.17
+   Kotak Mahindra AMC              128 315241263.97           10.53
+Axis Asset Management              126 310374376.49            7.19
+      SBI Mutual Fund              124 305460148.26           10.30
+      Vanguard Global              118 303034363.26            9.75
+     ICICI Prudential              120 298407863.50            7.70
+         JP Morgan AM              110 285278948.73           10.60
+      HDFC Asset Mgmt              115 273651874.94            7.69
+ Fidelity Investments              109 273052092.24            8.95
+   Franklin Templeton              101 256091304.89            7.79
+
+--- 8. INVESTOR SEGMENT ANALYSIS (Retail vs HNI vs Institutional) ---
+investor_segment  num_investments  total_invested  avg_return_pct
+   Institutional              407    1.001856e+09           10.41
+          Retail              402    1.000872e+09            7.61
+             HNI              391    9.812535e+08            8.93
+
+--- 9. SECTOR-WISE CONCENTRATION OF CAPITAL ---
+            sector  num_investments  total_invested  avg_return_pct
+         Utilities              164    408709527.61            7.06
+       Real Estate              135    341547416.71            7.54
+           Telecom              124    317051995.32            6.64
+         Materials              116    298132322.55           12.81
+        Technology              115    297355671.87           10.18
+Financial Services              114    283971532.50            8.81
+       Industrials              110    272989963.32            9.45
+            Energy              108    258617597.72            9.01
+    Consumer Goods              108    253132849.47           10.02
+        Healthcare              106    252472648.63            9.73
+
+--- 10. HIGH-RISK / LOW-RETURN "RED FLAG" INVESTMENTS (Risk without reward) ---
+investment_id investment_type_name risk_level  annual_return_pct  risk_std_dev  sharpe_ratio
+     INV00341       Cryptocurrency       High         -110.32500         41.34        -2.765
+     INV00026       Cryptocurrency       High          -97.89000         52.40        -1.944
+     INV01134                 Bond       High           -3.74625          4.16        -1.862
+     INV00631            Commodity       High          -21.28000         14.11        -1.792
+     INV00734                 Bond       High           -3.74625          4.67        -1.659
+     INV00591            Commodity       High          -20.46000         15.60        -1.568
+     INV00788       Cryptocurrency       High          -79.53000         58.80        -1.421
+     INV00128               Equity       High          -14.07000         12.93        -1.398
+     INV00689          Real Estate       High           -4.63000          6.50        -1.328
+     INV00261                  ETF       High           -6.28000          8.02        -1.282

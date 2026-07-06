@@ -1,0 +1,48 @@
+======================================================================
+DATA CLEANING PIPELINE - Investment Portfolio Project
+Run timestamp: 2026-07-02 00:44:08
+======================================================================
+
+[1] Loaded raw dataset: 1224 rows, 13 columns
+[2] Trimmed whitespace on 10 text columns
+[3] Standardized 'InvestmentType' and 'Region' categorical values
+    Unique InvestmentType values now: ['Bond', 'Commodity', 'Cryptocurrency', 'ETF', 'Equity', 'Fixed Deposit', 'Mutual Fund', 'Real Estate']
+    Unique Region values now: ['Africa', 'Asia Pacific', 'Europe', 'India', 'Latin America', 'Middle East', 'North America']
+[4] Converted 1224 comma-formatted string values in 'InvestedAmount' to numeric
+[5] Converted negative InvestedAmount values to absolute value (data-entry correction)
+[6] Removed 24 exact duplicate rows (1224 -> 1200)
+    Removed 0 additional duplicate InvestmentID records
+
+[7] Missing value summary BEFORE imputation:
+    - Sector: 24 missing (2.00%)
+    - FundHouse: 18 missing (1.50%)
+    - RiskLevel: 30 missing (2.50%)
+    - CurrentValue: 24 missing (2.00%)
+    - AnnualReturnPct: 36 missing (3.00%)
+    - RiskStdDev: 24 missing (2.00%)
+
+    Imputation strategy applied:
+    - AnnualReturnPct, RiskStdDev, CurrentValue -> median within same InvestmentType
+    - RiskLevel, Sector, FundHouse -> mode (most frequent category)
+
+    Missing values AFTER imputation: 0
+
+[8] Outlier detection (IQR method, per InvestmentType group, capped not dropped):
+    - AnnualReturnPct: 23 outliers capped (group-wise IQR fences by InvestmentType)
+    - RiskStdDev: 20 outliers capped (group-wise IQR fences by InvestmentType)
+    - InvestedAmount: 0 outliers capped to range [-2551139.81, 7499481.04]
+
+[9] Derived fields created: ProfitLoss, ProfitLossPct, HoldingPeriodYears, SharpeRatio
+
+[10] Data validation checks:
+    PASS: All InvestedAmount values are positive
+    PASS: All InvestmentType values are within expected categories
+    PASS: InvestmentID is unique across all records
+    PASS: No missing values remain in the dataset
+    PASS: All MaturityDate values occur after InvestmentDate
+
+    OVERALL VALIDATION STATUS: PASSED
+
+[11] Clean dataset exported to: data/processed/investment_portfolio_clean.csv
+     Final shape: 1200 rows x 17 columns
+======================================================================
